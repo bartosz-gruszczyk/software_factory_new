@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DiscountError } from "../src/discounts.ts";
 import { computeInvoice, InvoiceError, type InvoiceLine } from "../src/invoice.ts";
 
 const book: InvoiceLine = { sku: "BOOK", quantity: 2, unitPrice: 4999, vatRate: 0.05 };
@@ -20,6 +21,28 @@ describe("computeInvoice", () => {
     expect(totals.discount).toBe(36000);
     expect(totals.net).toBe(323998);
     expect(totals.total).toBe(totals.net + totals.vat);
+  });
+
+  it("matches a discount code regardless of letter case", () => {
+    const single: InvoiceLine = { sku: "DESK", quantity: 1, unitPrice: 10000, vatRate: 0.23 };
+    expect(computeInvoice([single], "save10")).toEqual(computeInvoice([single], "SAVE10"));
+    expect(computeInvoice([single], "save10")).toEqual({
+      subtotal: 10000,
+      discount: 1000,
+      net: 9000,
+      vat: 2070,
+      total: 11070,
+    });
+  });
+
+  it("ignores leading and trailing whitespace around a discount code", () => {
+    const single: InvoiceLine = { sku: "DESK", quantity: 1, unitPrice: 10000, vatRate: 0.23 };
+    expect(computeInvoice([single], " Save10 ")).toEqual(computeInvoice([single], "SAVE10"));
+  });
+
+  it("still rejects an unknown discount code regardless of case", () => {
+    const single: InvoiceLine = { sku: "DESK", quantity: 1, unitPrice: 10000, vatRate: 0.23 };
+    expect(() => computeInvoice([single], "SAVE99")).toThrow(DiscountError);
   });
 
   it("caps a fixed discount at the subtotal", () => {

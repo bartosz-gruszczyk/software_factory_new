@@ -9,6 +9,10 @@ describe("lookupDiscount", () => {
   it("rejects an unknown code", () => {
     expect(() => lookupDiscount("FREE")).toThrow(DiscountError);
   });
+
+  it("rejects an object prototype name instead of returning it as a discount", () => {
+    expect(() => lookupDiscount("constructor")).toThrow(DiscountError);
+  });
 });
 
 describe("discountAmount", () => {
