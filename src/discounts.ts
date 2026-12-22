@@ -17,8 +17,12 @@ export const DISCOUNT_CODES: Readonly<Record<string, Discount>> = {
   MINUS20: { kind: "fixed", amount: 2000 },
 };
 
+/**
+ * Codes are typed by customers, so match them ignoring case and surrounding spaces.
+ * Upper-casing also keeps lookups off Object.prototype names such as "constructor".
+ */
 export function lookupDiscount(code: string): Discount {
-  const discount = DISCOUNT_CODES[code];
+  const discount = DISCOUNT_CODES[code.trim().toUpperCase()];
   if (discount === undefined) {
     throw new DiscountError(`Unknown discount code: "${code}"`);
   }
