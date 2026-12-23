@@ -22,7 +22,9 @@ describe("computeInvoice", () => {
     expect(totals.net).toBe(323998);
     expect(totals.total).toBe(totals.net + totals.vat);
   });
+});
 
+describe("computeInvoice", () => {
   it("matches a discount code regardless of letter case", () => {
     const single: InvoiceLine = { sku: "DESK", quantity: 1, unitPrice: 10000, vatRate: 0.23 };
     expect(computeInvoice([single], "save10")).toEqual(computeInvoice([single], "SAVE10"));
@@ -49,7 +51,9 @@ describe("computeInvoice", () => {
     const cheap: InvoiceLine = { sku: "PEN", quantity: 1, unitPrice: 500, vatRate: 0.23 };
     expect(computeInvoice([cheap], "MINUS20")).toMatchObject({ discount: 500, net: 0, vat: 0, total: 0 });
   });
+});
 
+describe("computeInvoice", () => {
   it("rejects an empty invoice", () => {
     expect(() => computeInvoice([])).toThrow(InvoiceError);
   });
